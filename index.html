@@ -2530,10 +2530,10 @@ b.addEventListener('click',go);m.addEventListener('click',go)})();
 </script>
 <script>
 (()=>{const root=document.documentElement,pc=matchMedia('(hover:hover) and (pointer:fine)');
-const keysText='<b>أزرار الكيبورد</b><br>الحركة: WASD أو الأسهم · ضربة: J · ضربة ثقيلة: K · دحرجة: المسافة · صد: L<br>علاج: E · مهارة: I · قوس: F · تثبيت الهدف: Q · أرواح: U · ركوب: H<br>تحدّث: T · تطوير: V · أداة: R (بدّلها: G) · الحقيبة: B · الخريطة: M · إيقاف: Esc';
+const keysText='<b>الماوس</b><br>كليك يسار: ضربة · كليك يمين: ضربة ثقيلة · اسحب بالزر اليسار: لف الكاميرا<br>ضغط العجلة: تثبيت الهدف · لف العجلة: تبديل الأداة<br><b>أزرار الكيبورد</b><br>الحركة: WASD أو الأسهم · ضربة: J · ضربة ثقيلة: K · دحرجة: المسافة · صد: L<br>علاج: E · مهارة: I · قوس: F · تثبيت الهدف: Q · أرواح: U · ركوب: H<br>تحدّث: T · تطوير: V · أداة: R (بدّلها: G) · الحقيبة: B · الخريطة: M · إيقاف: Esc';
 for(const [host,first] of [['t-boss',false],['t-help',true]]){const d=document.createElement('p');d.id='kbhelp';d.innerHTML=keysText;const h=document.getElementById(host);first?h.prepend(d):h.append(d)}
 document.getElementById('uisize').parentElement.classList.add('touchonly');
-const touchSteps=STEPS.map(x=>x[1]),kbSteps=['حرّك فارسك بأزرار WASD أو الأسهم','اضغط J ثلاث مرات','اضغط K: ضربة ثقيلة','دحرج مرتين بمفتاح المسافة','صد ضربته: اضغط L قبل ما توصلك بلحظة','اضغط E لتشرب العلاج'];
+const touchSteps=STEPS.map(x=>x[1]),kbSteps=['حرّك فارسك بأزرار WASD أو الأسهم','اضغط كليك يسار (أو J) ثلاث مرات','اضغط كليك يمين (أو K): ضربة ثقيلة','دحرج مرتين بمفتاح المسافة','صد ضربته: اضغط L قبل ما توصلك بلحظة','اضغط E لتشرب العلاج'];
 const set=on=>{root.classList.toggle('kb',on);STEPS.forEach((x,i)=>x[1]=(on?kbSteps:touchSteps)[i]);if(typeof tut!=='undefined'&&tut)showStep()};
 set(pc.matches);pc.addEventListener('change',()=>set(pc.matches));
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&root.classList.contains('kb'))set(false)},true);
@@ -2541,6 +2541,27 @@ addEventListener('keydown',e=>{if(pc.matches&&!root.classList.contains('kb'))set
 for(const [id,k] of [['bG','V'],['bT','T'],['qs','R']]){const b=document.getElementById(id);const tag=()=>{if(!b.querySelector('.kbd')){const t=document.createElement('span');t.className='kbd';t.textContent='مفتاح '+k;b.appendChild(t)}};tag();new MutationObserver(tag).observe(b,{childList:true})}
 })();
 </script>
+<script>
+(()=>{const root=document.documentElement,pc=matchMedia('(hover:hover) and (pointer:fine)');
+let mouse=false,m=null,wheelAt=0;
+const on=()=>mouse&&state==='play'&&root.classList.contains('kb');
+/* the mouse gets its own controls: keep it away from the touch joystick and drag */
+addEventListener('pointerdown',e=>{mouse=e.pointerType==='mouse';if(mouse&&e.target===cv){if(!root.classList.contains('kb')&&pc.matches)root.classList.add('kb');if(on()){e.stopPropagation();initAudio()}}},true);
+cv.addEventListener('mousedown',e=>{if(!on())return;e.preventDefault();if(e.button===0)m={x:e.clientX,y:e.clientY,last:e.clientX,turn:false};else if(e.button===2)press('heavy');else if(e.button===1)toggleLock()});
+addEventListener('mousemove',e=>{if(!m)return;if(!(e.buttons&1)){m=null;return}if(!m.turn&&Math.hypot(e.clientX-m.x,e.clientY-m.y)>8)m.turn=true;if(m.turn&&!inside()){camYaw-=(e.clientX-m.last)*.007;turnT=1.5}m.last=e.clientX});
+addEventListener('mouseup',e=>{if(e.button!==0||!m)return;const click=!m.turn;m=null;if(click&&on())press('light')});
+addEventListener('blur',()=>{m=null});
+cv.addEventListener('wheel',e=>{if(state!=='play'||!root.classList.contains('kb'))return;e.preventDefault();const t=performance.now();if(t-wheelAt>250){wheelAt=t;for(const n of['keydown','keyup'])dispatchEvent(new KeyboardEvent(n,{code:'KeyG'}))}},{passive:false});
+})();
+</script>
+
+
+
+
+
+
+
+
 
 
 
