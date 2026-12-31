@@ -112,6 +112,12 @@ button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 #story .box{max-height:100%;overflow:auto;padding:10px 16px 14px;font-size:14px;line-height:1.6;touch-action:pan-y}
 #inv{padding-block:6px}#inv .box{max-width:640px}
 }
+
+html.kb #pad button:not(#bG):not(#bT):not(#qs),html.kb .touchonly,#kbhelp,html:not(.kb) .kbd{display:none!important}
+html.kb #kbhelp{display:block!important;margin:0 0 10px;font-size:13px;line-height:2;text-align:right;border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+html.kb #pad #qs{pointer-events:none}
+html.kb #pad #bG,html.kb #pad #bT{width:auto;height:auto;left:50%;right:auto;margin:0;transform:translateX(-50%);bottom:40px;border-radius:20px;padding:8px 16px;scale:1!important;white-space:nowrap}
+.kbd{display:block;font-size:11px}
 </style>
 <div id="wrap">
 <canvas id="c" aria-label="ساحة القتال"></canvas>
@@ -689,7 +695,7 @@ function drawChest(c){const x=c.x,y=c.y*K,open=got(c.k);oval(x,y+3,30,10,'rgba(0
  poly([[x-24,y],[x-24,y-24],[x+24,y-24],[x+24,y]],open?'#4a3824':'#7a5228');
  if(open){poly([[x-24,y-24],[x-20,y-48],[x+20,y-48],[x+24,y-24]],'#3a2a1a');poly([[x-20,y-25],[x+20,y-25],[x+16,y-30],[x-16,y-30]],'#14100c')}else{poly([[x-25,y-24],[x-18,y-38],[x+18,y-38],[x+25,y-24]],'#946634');poly([[x-4,y-27],[x+4,y-27],[x+4,y-17],[x-4,y-17]],'#f0c75e')}
  for(const k of[-15,15])limb(x+k,y-2,x+k,y-23,3,'#c99b4a')}
-function minimap(){const m=Math.min(112,W*.29),x0=10+SL,y0=92,f=m/3300,at=q=>[x0+(q.x+1650)*f,y0+(q.y+1650)*f],dot=(q,r,c)=>{const[a,b]=at(q);circle(a,b,r,c)};
+function minimap(){const m=Math.min(112,W*.29),x0=10+SL,y0=document.getElementById('bFS')?118:92,f=m/3300,at=q=>[x0+(q.x+1650)*f,y0+(q.y+1650)*f],dot=(q,r,c)=>{const[a,b]=at(q);circle(a,b,r,c)};
  g.fillStyle='rgba(10,12,10,.72)';g.fillRect(x0,y0,m,m);g.strokeStyle='#8b6a34';g.lineWidth=1;g.strokeRect(x0,y0,m,m);
  for(const q of GATES)dot(q,4,save.beat&&save.beat[q.b]?'#666':'#e0473f');for(const q of GRACES)dot(q,3,'#f0c75e');for(const c of CHESTS)if(!got(c.k)){const[a,b]=at(c);g.fillStyle='#fff';g.fillRect(a-2.5,b-2.5,5,5)}
  if(save.drop)dot(save.drop,3,'#7dffa0');dot(P,3.5,'#6fb0ff')}
@@ -2522,6 +2528,25 @@ const box=document.createElement('div');box.className='sel';box.style.marginBott
 const go=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();return}await rq.call(el);await screen.orientation.lock('landscape')}catch(_){}};
 b.addEventListener('click',go);m.addEventListener('click',go)})();
 </script>
+<script>
+(()=>{const root=document.documentElement,pc=matchMedia('(hover:hover) and (pointer:fine)');
+const keysText='<b>أزرار الكيبورد</b><br>الحركة: WASD أو الأسهم · ضربة: J · ضربة ثقيلة: K · دحرجة: المسافة · صد: L<br>علاج: E · مهارة: I · قوس: F · تثبيت الهدف: Q · أرواح: U · ركوب: H<br>تحدّث: T · تطوير: V · أداة: R (بدّلها: G) · الحقيبة: B · الخريطة: M · إيقاف: Esc';
+for(const [host,first] of [['t-boss',false],['t-help',true]]){const d=document.createElement('p');d.id='kbhelp';d.innerHTML=keysText;const h=document.getElementById(host);first?h.prepend(d):h.append(d)}
+document.getElementById('uisize').parentElement.classList.add('touchonly');
+const touchSteps=STEPS.map(x=>x[1]),kbSteps=['حرّك فارسك بأزرار WASD أو الأسهم','اضغط J ثلاث مرات','اضغط K: ضربة ثقيلة','دحرج مرتين بمفتاح المسافة','صد ضربته: اضغط L قبل ما توصلك بلحظة','اضغط E لتشرب العلاج'];
+const set=on=>{root.classList.toggle('kb',on);STEPS.forEach((x,i)=>x[1]=(on?kbSteps:touchSteps)[i]);if(typeof tut!=='undefined'&&tut)showStep()};
+set(pc.matches);pc.addEventListener('change',()=>set(pc.matches));
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&root.classList.contains('kb'))set(false)},true);
+addEventListener('keydown',e=>{if(pc.matches&&!root.classList.contains('kb'))set(true);if(e.code==='KeyV'&&!e.repeat&&state==='play'&&!document.getElementById('bG').hidden&&!document.getElementById('pad').hidden)document.getElementById('bG').click()});
+for(const [id,k] of [['bG','V'],['bT','T'],['qs','R']]){const b=document.getElementById(id);const tag=()=>{if(!b.querySelector('.kbd')){const t=document.createElement('span');t.className='kbd';t.textContent='مفتاح '+k;b.appendChild(t)}};tag();new MutationObserver(tag).observe(b,{childList:true})}
+})();
+</script>
+
+
+
+
+
+
 
 
 
