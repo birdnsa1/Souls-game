@@ -234,6 +234,10 @@ html.lefty #pad,html.lefty #pad button{rotate:y 180deg}
 #cine p{position:absolute;left:16px;right:16px;top:30%;margin:0;text-align:center;font:700 22px 'Reem Kufi',Tahoma,sans-serif;color:#ffe9b8;text-shadow:0 2px 12px #000,0 0 4px #000}
 #bC{position:fixed;z-index:21;left:50%;transform:translateX(-50%);top:32%;font:700 17px Tajawal,Tahoma,sans-serif;color:#eaf6ff;background:rgba(30,60,90,.92);border:1px solid #9fd4ff;border-radius:24px;padding:11px 28px;box-shadow:0 0 16px rgba(150,210,255,.5)}
 #bC[hidden]{display:none!important}
+
+#hint{position:fixed;z-index:19;left:50%;transform:translateX(-50%);top:25%;white-space:nowrap;direction:rtl;font:700 17px Tajawal,Tahoma,sans-serif;color:#1b0d04;background:#ffd36b;border-radius:22px;padding:8px 20px;box-shadow:0 4px 16px rgba(0,0,0,.6);pointer-events:none}
+#hint[hidden]{display:none!important}
+#h-n button.gift{background:linear-gradient(#f0c75e,#c9962f);color:#241703;border-color:#ffe9a8}#h-n button[hidden]{display:none!important}
 </style>
 <div id="wrap">
 <canvas id="c" aria-label="ساحة القتال"></canvas>
@@ -2741,7 +2745,7 @@ function choose(){back=state;if(state==='play')state='story';box.hidden=false;bo
 let pend=[];
 const _won=won;won=function(){const t=B.type;_won();if(tut||daily||T()['w'+t])return;T()['w'+t]=1;store();
  pend.push([WHO[t]+' · شهادته',SAY[t]]);if(t!==3){const n=count();if(MORE[n])pend.push(MORE[n])}};
-const _end=showEnd;showEnd=function(){_end();if(rush||!pend.length)return;const l=pend;pend=[];const last=count()===7&&!T().endA&&!T().endB;show(l,last?choose:null)};
+const _end=showEnd;showEnd=function(){_end();if(rush||!pend.length)return;const l=pend;pend=[];if(!T().pro){T().pro=1;l.unshift(...STORY.pro.slice(0,-1));store()}const last=count()===7&&!T().endA&&!T().endB;show(l,last?choose:null)};
 epilogue=function(){save.seen.end=1;store()};
 const _sf=startFight;startFight=function(){const t=pickB,k='i'+t;if(tut||daily||rush){const s=save.seen[t];save.seen[t]=1;_sf();if(!s)delete save.seen[t];return}
  if(!T()[k]){delete save.seen[t];T()[k]=1}else save.seen[t]=1;_sf()};
@@ -2840,8 +2844,8 @@ function dress(){
 }
 const _mu=menuUI;menuUI=function(){_mu();dress()};
 new MutationObserver(()=>dress()).observe($('sub'),{childList:true});
-const icons=['play','skull','book','help','gear'],paint=()=>q('#h-n button:not(.small)').forEach((b,i)=>set(b,icons[i]));
-new MutationObserver(paint).observe($('h-n'),{childList:true});
+const HI2={'العب الآن':'sword','ابدأ الحكاية':'play','ابدأ بالقصة':'book','كمّل الحكاية':'play','ساحة المعارك':'skull','سجل الحكاية':'book','تعلّم اللعب':'help','الإعدادات':'gear','هديتك اليوم':'gem'},paint=()=>q('#h-n button:not(.small)').forEach(b=>{if(HI2[b.textContent])set(b,HI2[b.textContent])});
+new MutationObserver(paint).observe($('h-n'),{childList:true,subtree:true,characterData:true});
 menuUI();paint();
 })();
 </script>
@@ -2994,6 +2998,71 @@ if(web&&!installed){let prompt_=null;addEventListener('beforeinstallprompt',e=>{
  new MutationObserver(add).observe($('h-n'),{childList:true});add()}
 })();
 </script>
+<script>
+/* ===== بداية ممتعة على الجوال ===== */
+(()=>{
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const rd=k=>{try{return localStorage.getItem(k)}catch(e){return null}},wr=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const newbie=()=>!(save.ach&&save.ach.first);
+const touch=matchMedia('(pointer:coarse)').matches;
+let auto=rd('ash-auto')!=='0',easy=false;
+/* تثبيت تلقائي على الزعيم + بداية أسهل لأول قتال */
+const _sf=startFight;startFight=function(){_sf();
+ if(touch&&auto){lock=true;$('bK').setAttribute('aria-pressed',true)}
+ easy=newbie()&&pickB===0&&!tut&&!daily&&!rush;
+ if(easy){DF={...DF,dmg:DF.dmg*.55,spd:DF.spd*.82,flask:DF.flask+1};P.flask=DF.flask;B.hp=B.max=B.lag=Math.round(B.max*.65)}};
+const ctl=$('uisize').closest('details').querySelector('.in'),ab=mk('button');ab.type='button';
+const lbl=()=>{ab.textContent=auto?'تثبيت تلقائي على الزعيم: مفعّل':'تثبيت تلقائي على الزعيم: مطفأ';ab.setAttribute('aria-pressed',auto)};
+ab.addEventListener('click',()=>{auto=!auto;wr('ash-auto',auto?'1':'0');if(!auto){lock=false;$('bK').setAttribute('aria-pressed',false)}lbl()});const aw=mk('div','sel touchonly');aw.style.marginBottom='8px';aw.append(ab);ctl.prepend(aw);lbl();
+/* تلميحات أثناء أول قتال */
+const hint=mk('div');hint.id='hint';hint.hidden=true;hint.setAttribute('aria-live','polite');document.body.append(hint);
+setInterval(()=>{let t='';if(easy&&state==='play'&&!world&&intro<=0){const m=MOVES[B.act],pc=document.documentElement.classList.contains('kb'),d=dist(P,B);
+  if(B.act==='stagger'&&P.act!=='crit')t=pc?'انكسر! قرّب واضغط K':'انكسر! قرّب واضغط الضربة الثقيلة';
+  else if(m&&B.t<m.wind/spd()&&d<230)t=pc?'بيضرب! المسافة للدحرجة':'بيضرب! دحرج';
+  else if(P.hp<P.mhp*.45&&P.flask>0)t=pc?'دمك قليل، اضغط E':'دمك قليل، اشرب';
+  else if(d<B.r+90)t=pc?'اضرب: J':'اضرب!'}
+ if(hint.textContent!==t)hint.textContent=t;hint.hidden=!t},110);
+/* الشاشة الرئيسية للاعب الجديد، وهدية اليوم */
+const h=$('h-n');
+const gift=()=>{try{return JSON.parse(rd('ash-gift'))||{}}catch(e){return{}}};
+const dayN=s=>Math.round(Date.parse(s.replace(/(\d+)-(\d+)-(\d+)/,(a,y,m,d)=>y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0')))/864e5);
+const give=n=>{const keys=Object.keys(ITEMS),k=keys[Math.random()*keys.length|0];save.inv[k]=(save.inv[k]||0)+n;return ITEMS[k].n};
+function dress(){
+ if(h.querySelector('.playnow,.gift'))return;
+ if(newbie()){const list=[...h.querySelectorAll('button:not(.small)')];if(!list.length)return;
+  list[0].classList.remove('main');list[0].textContent='ابدأ بالقصة';list[1].hidden=true;list[2].hidden=true;
+  const b=mk('button','main playnow','العب الآن');b.type='button';b.dataset.ic='sword';
+  b.addEventListener('click',()=>{initAudio();$('home').hidden=true;save.seen[0]=1;(save.tale||(save.tale={})).i0=1;rush=null;ret=null;world=false;pickB=0;$('go').click()});h.prepend(b);return}
+ const g_=gift(),day=today();if(g_.d===day)return;
+ const b=mk('button','gift','هديتك اليوم');b.type='button';b.dataset.ic='gem';
+ b.addEventListener('click',()=>{if(b.disabled)return;const old=gift(),gap=old.d?dayN(day)-dayN(old.d):9,n=gap===1?Math.min(7,(old.n||0)+1):1,r=150+n*50;save.runes+=r;const item=give(1);store();wr('ash-gift',JSON.stringify({d:day,n}));menuUI();b.textContent='+'+r+' رونة و'+item+' · يوم '+n+' من 7';b.disabled=true});h.prepend(b)}
+new MutationObserver(dress).observe(h,{childList:true});dress();
+/* مكافأة أول فوز، وعرض تسهيل بعد ثلاث ميتات */
+const _se=showEnd;showEnd=function(){const win=state==='win',t=B.type,skip=rush||daily||tut;easy=false;hint.hidden=true;_se();if(skip)return;
+ const card=()=>document.querySelector('.sheet:not([hidden])>div');
+ if(win){wr('ash-fails','');save.beat=save.beat||{};if(!save.beat['c'+t]){save.beat['c'+t]=1;save.runes+=300;const item=give(2);store();menuUI();const c=card(),p=mk('p','stars','+300 رونة · '+item+' ×2');p.style.fontSize='15px';p.style.letterSpacing='0';if(c)c.prepend(mk('p','','مكافأة أول فوز'),p);else $('sub').textContent+=' مكافأة أول فوز: 300 رونة و'+item+' ×2.'}return}
+ const[b0,n0]=(rd('ash-fails')||'').split(':'),n=(+b0===t&&b0!==''?+n0:0)+1;wr('ash-fails',t+':'+n);
+ const c=card();if(c&&n>=3&&pickD>0){const b=mk('button','','صعبة؟ سهّلها وأعد');b.type='button';b.addEventListener('click',()=>{pickD=0;c.parentElement.hidden=true;initAudio();menuUI();$('go').click()});c.append(b)}};
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
