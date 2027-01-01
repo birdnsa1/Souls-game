@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0c090e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>حارس الرماد</title>
 <meta name="claude:search" content="لعبة قتال زعيم بأسلوب ألعاب السولز. تتحرك وتدحرج وتهاجم وتشرب جرعات العلاج لتهزم فارساً له مرحلتان. تشتغل باللمس على الجوال وبالكيبورد على الكمبيوتر. Souls-like boss fight game.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -228,6 +229,11 @@ html.lefty #pad,html.lefty #pad button{rotate:y 180deg}
 #menu .panel>.tabs{grid-area:4/1/5/3;border-bottom:0;border-top:1px solid var(--line)}
 #menu .tabs button{border-bottom:0;border-top:3px solid transparent}#menu .tabs button[aria-selected=true]{border-top-color:#f0c75e}
 }
+
+#cine{position:fixed;inset:0;z-index:20;pointer-events:none;direction:rtl}#cine i{position:absolute;left:0;right:0;height:0;background:#000;transition:height .35s}#cine i:first-child{top:0}#cine i:nth-child(2){bottom:0}#cine.on i{height:7vh}
+#cine p{position:absolute;left:16px;right:16px;top:30%;margin:0;text-align:center;font:700 22px 'Reem Kufi',Tahoma,sans-serif;color:#ffe9b8;text-shadow:0 2px 12px #000,0 0 4px #000}
+#bC{position:fixed;z-index:21;left:50%;transform:translateX(-50%);top:32%;font:700 17px Tajawal,Tahoma,sans-serif;color:#eaf6ff;background:rgba(30,60,90,.92);border:1px solid #9fd4ff;border-radius:24px;padding:11px 28px;box-shadow:0 0 16px rgba(150,210,255,.5)}
+#bC[hidden]{display:none!important}
 </style>
 <div id="wrap">
 <canvas id="c" aria-label="ساحة القتال"></canvas>
@@ -2726,8 +2732,9 @@ function show(lines,done){let i=0;if(box.hidden){back=state;if(state==='play')st
 const END={
  A:[['','تنفخ على الجمرة، وتطلع منها الأسماء واحد واحد. ثلاثمية وسبعطعش اسم.'],['','في كل بيت أحد يبكي لأول مرة من عشر سنين. ويعرف على مين.'],[H,'أنا اللي ختمت. كانت زوجتي في الحي الغربي، وأنا ما دريت إلا بعد ما قفلت الأبواب.'],[SL,'... يبه؟'],['','ما سامحته ذاك اليوم. بس قعدت جنبه.'],['تمت','النهاية الأولى: من يتذكر.']],
  B:[['','تغطي الجمرة بالرماد لين تنطفي. تنام الأسماء للأبد.'],['','الناس بخير. يضحكون في الأسواق، ويحطون أغراضهم على الكراسي الفاضية.'],[SL,'يا شيخ، ليش أحس إني أعرفك؟'],[H,'ما أدري يا بنتي.'],['','تلقى في جيبك ورقة فاضية وقلم. ويدك تبدأ تكتب من نفسها:'],[LT,'«إذا تقرأ هذا فقد نجحت في النسيان...»'],['تمت','النهاية الثانية: من ينسى.']]};
+const BOND={A:[[SL,'يبه... الدمية. كنت أدوّر عليها في كل صيد.'],['','هالمرة قام هو، وضمّها قدّام الناس كلهم.']],B:[['','بس الدمية تبقى عند سلمى. كل ليلة تحطها قبالها على العشا.'],['','وكل ليلة يدق الشيخ حارث بابها، وما يدري ليش جا. وتفتح له.']]};
 function choose(){back=state;if(state==='play')state='story';box.hidden=false;box.classList.remove('letter');$('tl-n').textContent='القرار';$('tl-x').textContent='الجمرة اللي صحّتك تحفظ كل الأسماء. ترجّع للناس ذاكرتهم ووجعهم؟ أو تتركهم بسلامهم؟';
- const h=$('tl-b');h.innerHTML='';const pick=k=>()=>{T()['end'+k]=1;store();box.hidden=true;if(state==='story')state=back;show(END[k],home)};
+ const h=$('tl-b');h.innerHTML='';const pick=k=>()=>{T()['end'+k]=1;store();box.hidden=true;if(state==='story')state=back;const l=END[k].slice();if(T().qH)l.splice(-1,0,...BOND[k]);show(l,home)};
  btn(h,'أشعل الأسماء',pick('A'),'main');btn(h,'أطفئ الجمرة',pick('B'),'main');btn(h,'مو الحين',()=>{box.hidden=true;if(state==='story')state=back})}
 
 /* ---- ربط الحكاية باللعب ---- */
@@ -2755,7 +2762,7 @@ function journal(){const h=$('j-l');h.innerHTML='';const n=count(),ended=T().end
  if(n===7||ended)btn(h,'ارجع للقرار',()=>{log.hidden=true;choose()},'jbtn');
  if(T().pro)add('الرسالة الأولى','«سبعة يعرفون وش صار. اسمعهم. ولا تصدّق أول من يساعدك.»');
  for(const i of[0,1,2,4,5,6,7,3]){const got_=T()['w'+i];if(i===3&&!got_)continue;add(got_?WHO[i]:'شاهد مجهول',got_?SAY[i]:'اغلبه عشان تسمع شهادته.',!got_)}
- for(let k=1;k<=n;k++)add(MORE[k][0],MORE[k][1]);log.hidden=false}
+ for(let k=1;k<=n;k++)add(MORE[k][0],MORE[k][1]);if(window.CLUES){const C=window.CLUES,f=C.filter((c,i)=>T()['c'+i]).length;add('الأدلة المخفية: '+f+' من '+C.length,'دوّر في أطلال العالم على الشرر الأزرق.');C.forEach((c,i)=>{if(T()['c'+i])add(c[0],c[1])})}log.hidden=false}
 $('j-x').addEventListener('click',()=>{log.hidden=true});
 
 /* ---- الشاشة الرئيسية ---- */
@@ -2773,7 +2780,7 @@ function paint(){const h=$('h-n');h.innerHTML='';sure=0;const n=count();$('h-p')
  btn(h,'تعلّم اللعب',()=>{initAudio();go();$('tutB').click()});
  btn(h,'الإعدادات',()=>go('help'));
  if(T().pro){const b=btn(h,'حكاية جديدة',()=>{if(!sure){sure=1;b.textContent='اضغط مرة ثانية: تنمسح الشهادات، وعتادك يبقى';return}save.tale={};delete save.seen.pro;store();paint()},'small')}}
-window.goHome=home;
+window.goHome=home;window.taleShow=show;
 const hb=document.createElement('button');hb.type='button';hb.id='b-home';hb.textContent='الشاشة الرئيسية';hb.addEventListener('click',()=>{ret=null;home()});document.querySelector('#menu header').prepend(hb);
 document.querySelector('.tabs [data-t="boss"]').textContent='المعارك';
 const _mu=menuUI;menuUI=function(){_mu();for(const b of document.querySelectorAll('[data-b]'))b.classList.toggle('done',!!T()['w'+b.dataset.b])};
@@ -2883,6 +2890,134 @@ for(const k of['gear','arm'])T(k).addEventListener('click',()=>{wr('ash-seen',ow
 const _mu=menuUI;menuUI=function(){_mu();dots()};menuUI();
 })();
 </script>
+<script>
+/* ===== قتال أعمق، مشاهد، أدلة، تحدّي، تثبيت ===== */
+(()=>{
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const btn=(h,t,f,c)=>{const b=mk('button',c,t);b.type='button';b.addEventListener('click',f);h.append(b);return b};
+const T=()=>save.tale||(save.tale={});
+const cine=mk('div');cine.id='cine';cine.innerHTML='<i></i><i></i><p></p>';document.body.append(cine);
+const caption=t=>{cine.querySelector('p').textContent=t;cine.classList.toggle('on',!!t)};
+let capT=0,hitsTaken=0,rolls=0,sigT=8,finDone=false,wasCrit=false,wasIntro=false,winCine=false,healed=false;
+
+/* ---- القتال ---- */
+const _h=hurt;hurt=function(n,k){const h=P.hp;const r=_h(n,k);if(P.hp<h)hitsTaken++;return r};
+const _sf=startFight;startFight=function(){hitsTaken=0;healed=false;sigT=8;winCine=false;caption('');_sf()};
+/* ضربة ختامية لكل سلاح (الضربة الخفيفة الثالثة) */
+const FIN=[['ضربة الحارس',()=>{P.hp=Math.min(P.mhp,P.hp+P.mhp*.04)}],['طعنتان',()=>damage(28)],['طعنة نافذة',()=>{B.poise+=18}],['شق الدروع',()=>{B.poise+=26}],
+ ['قطع نازف',()=>damage(45)],['زلزلة',()=>{B.poise+=34;rings.push({x:B.x,y:B.y,r:20,l:.45});shake=14}],['لهب الرماد',()=>{damage(38);spark(B.x,B.y,'#ff7a2e',40)}],['شظايا النجم',()=>{damage(38);spark(B.x,B.y,'#b9c8ff',40)}],['عضّة التنين',()=>{damage(50);spark(B.x,B.y,'#ffb052',40)}]];
+/* هجوم خاص بكل زعيم في المرحلة الثانية، يستخدم مخاطر اللعبة ولها إنذار */
+const drop=(x,y,d)=>rain.push({x,y,t:0,d});
+const orb=(a,v)=>orbs.push({x:B.x,y:B.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:9});
+const toP=()=>Math.atan2(P.y-B.y,P.x-B.x);
+const SIG=[
+ ['طوق الجمر',()=>{for(let i=0;i<9;i++){const a=i/9*TAU;drop(P.x+Math.cos(a)*110,P.y+Math.sin(a)*110,1.1)}drop(P.x,P.y,1.9)}],
+ ['مطر النجوم',()=>{const a=toP();for(let i=1;i<=8;i++)drop(B.x+Math.cos(a)*i*55,B.y+Math.sin(a)*i*55,.8+i*.12)}],
+ ['أرض النار',()=>{const a=toP();for(const s of[-.55,0,.55])for(let i=2;i<=6;i++)drop(B.x+Math.cos(a+s)*i*65,B.y+Math.sin(a+s)*i*65,.9+i*.1)}],
+ ['حلقتا الرماد',()=>{for(let i=0;i<12;i++){orb(i/12*TAU,190);orb((i+.5)/12*TAU,125)}}],
+ ['دوامة الرمل',()=>{for(let i=0;i<18;i++)orb(i*.55,90+i*8)}],
+ ['صليب الصقيع',()=>{for(let k=0;k<4;k++)for(let i=1;i<=4;i++){const a=k/4*TAU+.4;drop(P.x+Math.cos(a)*i*60,P.y+Math.sin(a)*i*60,.9+i*.22)}drop(P.x,P.y,1)}],
+ ['فقاعات السم',()=>{for(let i=0;i<10;i++){const a=Math.random()*TAU,q=Math.random()*170;drop(P.x+Math.cos(a)*q,P.y+Math.sin(a)*q,1+i*.15)}}],
+ ['غضب القلعة',()=>{waves.push({x:B.x,y:B.y,r:B.r,hit:false});const a=toP();for(let i=-2;i<=2;i++)orb(a+i*.35,180)}]];
+const _u=update;update=function(dt){
+ const was=state,act=P&&P.act;_u(dt);
+ if(!P||!B)return;
+ /* مشهد الدخول: الكاميرا تلف حول الساحة */
+ if(!world&&intro>0){camYaw=Math.min(1.1,intro*.4);wasIntro=true}else if(wasIntro){camYaw=0;wasIntro=false}
+ if(state==='win'){if(was==='play'&&!world){winCine=true;endT=4.2;caption(LAST[B.type]||'')}if(winCine)camYaw+=dt*.3;return}
+ if(state!=='play'){return}
+ if(P.act==='heal')healed=true;
+ if(P.act==='roll'&&act!=='roll')rolls++;
+ /* ضربة الإعدام */
+ const crit=P.act==='crit';
+ if(crit){zoom=Math.max(zoom,.28);if(!wasCrit){slow=.9;caption('ضربة الإعدام');capT=1.5}if(P.hit&&!P._x){P._x=1;damage(Math.round(B.max*.06),true);flash=.6}}else P._x=0;
+ wasCrit=crit;
+ /* الختامية */
+ if(P.act==='light'&&P.chain===2){if(P.hit&&!finDone&&B.hp>0){finDone=true;const f=FIN[pickW]||FIN[0];f[1]();num(P.x,P.y-46,f[0],'#ffd36b',17);if(B.poise>=100&&B.act!=='stagger')stagger()}}else finDone=false;
+ if(!world&&intro<=0&&B.phase===2&&B.hp>0){sigT-=dt;if(sigT<=0&&B.act==='idle'){const s=SIG[B.type]||SIG[0];s[1]();caption(s[0]);capT=1.6;B.t=Math.max(B.t,1.1);sigT=11;snd(70,.9,'sawtooth',.18)}}
+ if(capT>0){capT-=dt;if(capT<=0)caption('')}
+};
+const LAST=['حارس الرماد: «... افتح الباب. مو لك. لهم.»','العرّافة: «النجوم شافت دمعك ذيك الليلة يا كاتب.»','ينحني التنين برأسه، وينكسر القيد.','ملك الرماد: «خلّها مدفونة... أرجوك.»','ملكة الرمال: «دوّر على الجرار. بعضها ما انكسر.»','عملاق الصقيع: «أخيراً... دفا.»','أم المستنقع: «اشرب إذا تعبت من اللي بتعرفه.»','سيد القلعة: «ارجع لعرشه. وشوف مين كان يكتب.»'];
+
+/* ---- الأدلة المخفية ---- */
+const CL=[
+ ['نصف خاتم','نصف خاتم محروق بين حجارة القوس. نقشه ختم قائد الحرس.',-280,885],
+ ['دمية خشب','دمية خشب صغيرة محفور تحتها: «لسلمى، من أبوها».',-590,935],
+ ['جرة زيت','جرة لم تنكسر، عليها ختم خزنة الملك.',560,235],
+ ['كرسي محروق','كرسي صغير ما احترق معه شي ثاني. ما أحد يبي يشيله.',215,-225],
+ ['باب من برّا','باب حديد مزلاجه من الخارج، وعلى داخله خدوش أظافر.',-735,-290],
+ ['قلم مكسور','قلم كاتب الملك. تمسكه يدك من نفسها بالطريقة الصحيحة.',875,885],
+ ['ورقة نصف محروقة','«...تُقفل أبواب الحي الغربي حتى الصباح، حقناً للدماء.» الخط خطك.',-935,1150]];
+window.CLUES=CL;
+const found=()=>CL.filter((c,i)=>T()['c'+i]).length;
+const cb=mk('button','','افحص');cb.id='bC';cb.type='button';cb.hidden=true;document.body.append(cb);
+let nearC=-1;
+const take=()=>{if(nearC<0||state!=='play')return;const i=nearC;T()['c'+i]=1;store();nearC=-1;cb.hidden=true;snd(520,.6,'sine',.1);window.taleShow([['دليل '+found()+' من '+CL.length+' · '+CL[i][0],CL[i][1]]])};
+cb.addEventListener('click',take);addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat)take()});
+setInterval(()=>{nearC=-1;if(state==='play'&&world&&wd&&!wd.cave){CL.forEach((c,i)=>{if(T()['c'+i])return;const d=Math.hypot(P.x-c[2],P.y-c[3]);if(d<90)nearC=i;
+   if(d<650)fx.push({x:c[2]+(Math.random()-.5)*26,y:c[3]+(Math.random()-.5)*18,vx:(Math.random()-.5)*8,vy:-40-Math.random()*40,l:1.2,c:'#9fd4ff',s:2.5+Math.random()*2.5})})}
+ cb.hidden=nearC<0||!$('talk').hidden},140);
+/* مهمة سلمى والشيخ */
+const _rt=renderTalk;renderTalk=function(){_rt();const id=talking.id,say_=(t)=>{$('tx').textContent=t};
+ if(id==='hunter'&&T().c0&&!T().qS)opt($('tl'),'أعطها نصف الخاتم','يطابق النصف اللي معها',()=>{T().qS=1;store();renderTalk();say_('... نفس الكسرة. من وين جبته؟ هذا ختم الشيخ حارث. ليش يدي ترجف؟')});
+ if(id==='quest'&&T().qS&&T().c1&&!T().qH)opt($('tl'),'أره الدمية','«لسلمى، من أبوها»',()=>{T().qH=1;store();renderTalk();say_('هذي... أنا نحتّها. كانت تنام وهي ماسكتها. يا ويلي، بنتي عايشة وأنا أمر من جنبها كل يوم.')})};
+
+/* ---- تحدّي الأصحاب ---- */
+const OK=[0,1,2,4,5,6];
+const sheet=()=>{const o=mk('div','sheet'),d=mk('div');o.hidden=true;o.append(d);document.body.append(o);return[o,d]};
+const [vs,vd]=sheet();
+let chal=null;
+const m=/[?&]c=([0-6])\.([0-2])\.(\d{1,4})(?:&|$)/.exec(location.search);
+const titles=()=>{const l=[],s=Math.round(time-began);if(!hitsTaken)l.push('بلا خدش');if(!healed)l.push('الصابر (بلا قوارير)');if(s<=60)l.push('البرق');else if(s<=120)l.push('السريع');if(!l.length)l.push('الناجي');return l};
+async function share(t,d,s,el){const url=location.href.split(/[?#]/)[0]+'?c='+t+'.'+d+'.'+s,text='غلبت '+NAMES[t][0]+' في '+s+' ثانية. تقدر تكسرها؟';
+ try{if(navigator.share){await navigator.share({title:'حارس الرماد',text,url});return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+' '+url);el.textContent='انتسخ الرابط، الصقه لصاحبك'}catch(e){el.textContent=url}}
+const _se=showEnd;showEnd=function(){const win=state==='win',t=B.type,d=pickD,s=Math.round(time-began),skip=rush||daily||tut,tl=win?titles():[];caption('');winCine=false;camYaw=0;_se();
+ if(!win||skip||state!=='menu'||!OK.includes(t))return;
+ vd.innerHTML='';vd.append(mk('h3','',tl[0]),mk('p','',tl.slice(1).join(' · ')),mk('p','',NAMES[t][0]+' · '+s+' ثانية'));
+ if(chal&&chal[0]===t&&chal[1]===d){vd.append(mk('p','stars',s<chal[2]?'كسرت رقم صاحبك ('+chal[2]+' ث)':'رقم صاحبك باقي: '+chal[2]+' ث'))}
+ if(location.protocol.startsWith('http')){const b=btn(vd,'تحدَّ أصحابك',()=>share(t,d,s,b),'main')}
+ btn(vd,'إغلاق',()=>{vs.hidden=true});vs.hidden=false};
+if(m&&OK.includes(+m[1])){chal=[+m[1],+m[2],+m[3]];vd.innerHTML='';
+ vd.append(mk('h3','','وصلك تحدّي'),mk('p','','صاحبك غلب '+NAMES[chal[0]][0]+' في '+chal[2]+' ثانية. الصعوبة: '+['مسافر','محارب','سيّد الحلبة'][chal[1]]));
+ btn(vd,'اقبل التحدّي',()=>{vs.hidden=true;$('home').hidden=true;initAudio();ret=null;rush=null;world=false;pickB=chal[0];pickD=chal[1];$('go').click()},'main');btn(vd,'مو الحين',()=>{vs.hidden=true});vs.hidden=false}
+
+/* ---- لعبة على الشاشة الرئيسية ---- */
+let raf=0;const _d=draw;draw=function(){if(state==='menu'&&++raf%2)return;_d()};
+const web=location.protocol==='https:'||location.hostname==='localhost';
+if(web&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(web&&!installed){let prompt_=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt_=e});
+ const [is,id]=sheet();
+ const add=()=>{const h=$('h-n');if(h.querySelector('.inst'))return;btn(h,'ثبّتها على جوالك',async()=>{if(prompt_){prompt_.prompt();prompt_=null;return}
+   id.innerHTML='';const ios=/iPhone|iPad/.test(navigator.userAgent);id.append(mk('h3','','ثبّت اللعبة'),mk('p','',ios?'اضغط زر المشاركة في المتصفح، ثم «إضافة إلى الشاشة الرئيسية».':'من قائمة المتصفح ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».'));btn(id,'تمام',()=>{is.hidden=true},'main');is.hidden=false},'small inst')};
+ new MutationObserver(add).observe($('h-n'),{childList:true});add()}
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
